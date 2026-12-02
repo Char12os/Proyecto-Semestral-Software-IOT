@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<section class="login">
+  <h1>Iniciar sesion</h1>
+  <form method="post">
+    <label>Usuario <input type="text" name="usuario" required autofocus></label>
+    <label>Contraseña <input type="password" name="clave" required></label>
+    <button type="submit">Entrar</button>
+  </form>
+</section>
+{% endblock %}

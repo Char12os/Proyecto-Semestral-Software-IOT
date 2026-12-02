@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Historial{% endblock %}
+{% block contenido %}
+<h1>Historial de eventos</h1>
+<form method="get" class="filtros">
+  <label>Tipo
+    <select name="tipo"><option value="">Todos</option>
+      {% for t in tipos %}<option value="{{ t }}" {{ 'selected' if f.tipo == t }}>{{ t }}</option>{% endfor %}</select></label>
+  <label>Severidad
+    <select name="severidad"><option value="">Todas</option>
+      {% for s in severidades %}<option value="{{ s }}" {{ 'selected' if f.severidad == s }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Origen
+    <select name="origen"><option value="">Todos</option>
+      {% for o in origenes %}<option value="{{ o }}" {{ 'selected' if f.origen == o }}>{{ o }}</option>{% endfor %}</select></label>
+  <label>Desde <input type="date" name="desde" value="{{ f.desde or '' }}"></label>
+  <label>Hasta <input type="date" name="hasta" value="{{ f.hasta or '' }}"></label>
+  <button type="submit">Filtrar</button>
+  <a class="boton" href="{{ enlace_csv }}">Exportar CSV</a>
+</form>
+<p class="sub">{{ eventos|length }} evento(s) mostrados (maximo 200 en pantalla; el CSV incluye todos los que cumplan el filtro).</p>
+<div class="tabla-caja">
+<table>
+  <thead><tr><th>Hora</th><th>Tipo</th><th>Severidad</th><th>Modo</th><th>Origen</th><th>Usuario</th><th>Detalle</th></tr></thead>
+  <tbody>
+    {% for e in eventos %}
+    <tr><td>{{ e.hora }}</td><td>{{ e.tipo }}</td><td><span class="chip {{ e.severidad }}">{{ e.severidad }}</span></td><td>{{ e.modo }}</td><td>{{ e.origen }}</td><td>{{ e.usuario or '-' }}</td><td>{{ e.detalle or '' }}</td></tr>
+    {% else %}<tr><td colspan="7">No hay eventos con esos filtros.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

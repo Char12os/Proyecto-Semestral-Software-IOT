@@ -1,0 +1,4 @@
+Flask
+psycopg[binary]
+paho-mqtt>=2.0
+python-dotenv

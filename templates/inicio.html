@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+{% set c = vista.campos %}{% set k = vista.clases %}
+<h1>Estado del sistema</h1>
+<p class="sub">Dispositivo: <span id="codigo">{{ c.codigo or 'Sin datos' }}</span> · Ultimo estado: <span id="hora_estado">{{ c.hora_estado }}</span></p>
+
+<section class="tarjetas">
+  <article class="tarjeta"><h2>Area</h2><p id="area" class="valor {{ k.area }}">{{ c.area }}</p></article>
+  <article class="tarjeta"><h2>Objeto</h2><p id="objeto" class="valor {{ k.objeto }}">{{ c.objeto }}</p></article>
+  <article class="tarjeta"><h2>Modo</h2><p id="modo" class="valor">{{ c.modo }}</p><small id="armado">{{ c.armado }}</small></article>
+  <article class="tarjeta"><h2>Alarma</h2><p id="estado" class="valor {{ k.estado }}">{{ c.estado }}</p><small>Severidad: <span id="severidad">{{ c.severidad }}</span> · Buzzer: <span id="buzzer">{{ c.buzzer }}</span></small></article>
+</section>
+
+<h2>Control remoto</h2>
+<style>
+  .controles { display: flex; flex-direction: column; gap: 14px; }
+  .fila-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .btn-cmd { padding: 8px 16px; border-radius: 6px; border: 1px solid #888; cursor: pointer; font: inherit; }
+  .btn-cmd:disabled { opacity: .45; cursor: not-allowed; }
+  .controles select { padding: 7px 10px; font: inherit; }
+</style>
+<section class="tarjeta controles">
+  <div class="fila-controles">
+    <button class="btn-cmd" data-accion="armar" data-mant="bloquear">Armar</button>
+    <button class="btn-cmd" data-accion="desarmar" data-mant="bloquear">Desarmar</button>
+    <button class="btn-cmd" data-accion="confirmar_alarma" data-mant="bloquear">Confirmar alarma</button>
+    <button class="btn-cmd" data-accion="silenciar_alarma" data-mant="bloquear">Silenciar alarma</button>
+  </div>
+  <div class="fila-controles">
+    <label for="modo-sel">Modo de operacion:</label>
+    <select id="modo-sel">
+      <option value="vigilancia">Vigilancia</option>
+      <option value="horario_clase">Horario de clase</option>
+      <option value="mantenimiento">Mantenimiento</option>
+    </select>
+    <button class="btn-cmd" id="btn-modo">Cambiar modo</button>
+  </div>
+  <p id="msg-control" class="sub" role="status"></p>
+</section>
+
+<h2>Dispositivo</h2>
+<section class="tarjetas">
+  <article class="tarjeta"><h2>Conexion</h2><p id="en_linea" class="valor {{ k.en_linea }}">{{ c.en_linea or 'Sin datos' }}</p><small>Ultima: <span id="ultima_conexion">{{ c.ultima_conexion or 'Sin datos' }}</span></small></article>
+  <article class="tarjeta"><h2>Tiempo encendido</h2><p id="uptime" class="valor">{{ c.uptime or 'Sin datos' }}</p></article>
+  <article class="tarjeta"><h2>Memoria libre</h2><p id="mem_libre" class="valor">{{ c.mem_libre or 'Sin datos' }}</p></article>
+  <article class="tarjeta"><h2>Senal Wi-Fi</h2><p id="rssi" class="valor">{{ c.rssi or 'Sin datos' }}</p><small>Pendientes: <span id="pendientes">{{ c.pendientes or '0' }}</span></small></article>
+</section>
+
+<h2>Ultimos eventos</h2>
+<div class="tabla-caja">
+<table>
+  <thead><tr><th>Hora</th><th>Tipo</th><th>Severidad</th><th>Origen</th><th>Usuario</th></tr></thead>
+  <tbody id="tabla-eventos">
+    {% for e in vista.eventos %}
+    <tr><td>{{ e.hora }}</td><td>{{ e.tipo }}</td><td><span class="chip {{ e.severidad }}">{{ e.severidad }}</span></td><td>{{ e.origen }}</td><td>{{ e.usuario or '-' }}</td></tr>
+    {% else %}<tr><td colspan="5">Sin eventos todavia.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+
+<script>
+function celda(texto, clase) {
+  const td = document.createElement("td");
+  if (clase) { const s = document.createElement("span"); s.className = "chip " + clase; s.textContent = texto; td.appendChild(s); }
+  else { td.textContent = texto; }
+  return td;
+}
+
+// ---------- Control remoto ----------
+const botones = document.querySelectorAll(".btn-cmd");
+let enEnvio = false;
+
+const MOTIVOS = {
+  objeto_ausente: "el objeto no esta en su lugar",
+  accion_invalida: "la accion no aplica en el estado actual",
+  modo_invalido: "modo no valido",
+  configuracion_invalida: "configuracion no valida"
+};
+
+// En mantenimiento el ESP32 solo acepta cambiar_modo
+function actualizarBotones() {
+  const mant = document.getElementById("modo").textContent.trim() === "mantenimiento";
+  botones.forEach(b => {
+    b.disabled = enEnvio || (mant && b.dataset.mant === "bloquear");
+  });
+}
+
+async function enviar(accion, valor = null) {
+  const msg = document.getElementById("msg-control");
+  enEnvio = true; actualizarBotones();
+  msg.textContent = "Enviando comando...";
+  try {
+    const r = await fetch("/api/comando", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({accion, valor})
+    });
+    if (r.status === 401) { location.href = "{{ url_for('login') }}"; return; }
+    const d = await r.json();
+    if (!r.ok) { msg.textContent = "Error: " + d.error; return; }
+
+    msg.textContent = "Comando enviado, esperando respuesta del dispositivo...";
+    for (let i = 0; i < 10; i++) {
+      await new Promise(res => setTimeout(res, 1000));
+      const a = await (await fetch("/api/comando/" + d.cmd_id)).json();
+      if (a.exito !== null && a.exito !== undefined) {
+        msg.textContent = a.exito
+          ? "Aplicado por el dispositivo."
+          : "Rechazado por el dispositivo: " + (MOTIVOS[a.detalle] || a.detalle || "sin detalle") + ".";
+        actualizar();
+        return;
+      }
+    }
+    msg.textContent = "El dispositivo no respondio. Esta en linea?";
+  } catch (err) {
+    msg.textContent = "No se pudo enviar el comando.";
+  } finally {
+    enEnvio = false; actualizarBotones();
+  }
+}
+
+botones.forEach(b => {
+  if (b.dataset.accion) b.addEventListener("click", () => enviar(b.dataset.accion));
+});
+document.getElementById("btn-modo").addEventListener("click", () =>
+  enviar("cambiar_modo", document.getElementById("modo-sel").value));
+
+// ---------- Refresco automatico ----------
+async function actualizar() {
+  try {
+    const r = await fetch("{{ url_for('api_estado') }}");
+    if (r.status === 401) { location.href = "{{ url_for('login') }}"; return; }
+    const v = await r.json();
+    for (const [id, texto] of Object.entries(v.campos)) {
+      const el = document.getElementById(id); if (el) el.textContent = texto;
+    }
+    for (const [id, clase] of Object.entries(v.clases)) {
+      const el = document.getElementById(id); if (el) el.className = "valor " + clase;
+    }
+    const cuerpo = document.getElementById("tabla-eventos");
+    cuerpo.replaceChildren();
+    for (const e of v.eventos) {
+      const tr = document.createElement("tr");
+      tr.append(celda(e.hora), celda(e.tipo), celda(e.severidad, e.severidad), celda(e.origen), celda(e.usuario || "-"));
+      cuerpo.appendChild(tr);
+    }
+    actualizarBotones();
+  } catch (err) { console.error("No se pudo actualizar", err); }
+}
+setInterval(actualizar, 3000);
+actualizarBotones();
+</script>
+{% endblock %}

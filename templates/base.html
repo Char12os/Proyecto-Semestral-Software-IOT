@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Dashboard{% endblock %} · Proteccion de objetos</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  {% if session.usuario %}
+  <header class="barra">
+    <strong>Proteccion de objetos</strong>
+    <nav>
+      <a href="{{ url_for('inicio') }}">Inicio</a>
+      <a href="{{ url_for('historial') }}">Historial</a>
+    </nav>
+    <span class="usuario">{{ session.usuario }} ({{ session.rol }}) · <a href="{{ url_for('logout') }}">Salir</a></span>
+  </header>
+  {% endif %}
+  <main>
+    {% for mensaje in get_flashed_messages() %}<div class="aviso-flash">{{ mensaje }}</div>{% endfor %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer class="pie"></footer>
+</body>
+</html>

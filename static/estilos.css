@@ -1,0 +1,617 @@
+
+:root {
+  /* Colores principales */
+  --bg: #0E1620;
+  --card: #17222F;
+  --card-hover: #1D2B3B;
+  --borde: #263446;
+
+  --txt: #EEF2F6;
+  --txt2: #8FA0B3;
+
+  /* Colores de acciones */
+  --azul: #3B82F6;
+  --verde: #22C55E;
+  --amarillo: #FACC15;
+  --naranja: #F97316;
+  --rojo: #EF4444;
+
+  /* Fondos de estados */
+  --verde-bg: #123D2A;
+  --amarillo-bg: #493D14;
+  --naranja-bg: #4B2918;
+  --rojo-bg: #491D26;
+  --azul-bg: #1C3554;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--txt);
+  background: var(--bg);
+}
+
+/* =====================================
+   BARRA DE NAVEGACIÓN
+===================================== */
+
+.barra {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  padding: 16px 30px;
+  background: var(--card);
+  border-bottom: 1px solid var(--borde);
+  box-shadow: 0 4px 20px rgba(0,0,0,.15);
+}
+
+.barra strong {
+  color: var(--txt);
+  font-size: 1.1rem;
+  letter-spacing: .3px;
+}
+
+.barra nav {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+}
+
+.barra a {
+  color: var(--txt2);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 17px;
+  border-radius: 10px;
+  transition: .2s;
+}
+
+.barra nav a:hover {
+  color: var(--txt);
+  background: var(--borde);
+}
+
+.usuario {
+  color: var(--txt2);
+  font-size: .88rem;
+}
+
+.usuario a {
+  color: var(--rojo);
+  padding: 5px 9px;
+}
+
+.usuario a:hover {
+  background: var(--rojo-bg);
+  text-decoration: none;
+}
+
+/* =====================================
+   CONTENIDO GENERAL
+===================================== */
+
+main {
+  max-width: 1450px;
+  margin: 32px auto;
+  padding: 0 30px;
+  min-height: calc(100vh - 160px);
+}
+
+h1 {
+  margin: 0 0 9px;
+  font-size: 2rem;
+  font-weight: 650;
+  letter-spacing: -.7px;
+}
+
+h2 {
+  margin: 30px 0 14px;
+  font-size: 1.08rem;
+  color: var(--txt);
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--txt2);
+  margin: 0 0 22px;
+  font-size: .9rem;
+}
+
+/* =====================================
+   TARJETAS
+===================================== */
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+.tarjeta {
+  background: var(--card);
+  border: 1px solid var(--borde);
+  border-radius: 17px;
+  padding: 22px;
+  transition: .2s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,.10);
+}
+
+.tarjeta:hover {
+  border-color: #3B526B;
+  transform: translateY(-2px);
+}
+
+.tarjeta h2 {
+  margin: 0 0 13px;
+  font-size: .9rem;
+  color: var(--txt2);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.valor {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--txt);
+}
+
+.tarjeta small {
+  display: inline-block;
+  margin-top: 9px;
+  color: var(--txt2);
+  font-size: .82rem;
+}
+
+/* =====================================
+   ESTADOS DEL SISTEMA
+===================================== */
+
+.valor.ok {
+  color: var(--verde);
+}
+
+.valor.aviso {
+  color: var(--amarillo);
+}
+
+.valor.alerta {
+  color: var(--naranja);
+}
+
+.valor.critica {
+  color: var(--rojo);
+}
+
+.valor.ninguna {
+  color: var(--txt);
+}
+
+/* =====================================
+   HISTORIAL Y TABLAS
+===================================== */
+
+.tabla-caja {
+  overflow-x: auto;
+  background: var(--card);
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  margin-top: 16px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+th {
+  background: #1D2B3B;
+  color: var(--txt2);
+  text-align: left;
+  padding: 16px 17px;
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  border-bottom: 1px solid var(--borde);
+  white-space: nowrap;
+}
+
+td {
+  padding: 15px 17px;
+  border-top: 1px solid var(--borde);
+  color: var(--txt);
+  font-size: .88rem;
+}
+
+tbody tr {
+  transition: background .2s;
+}
+
+tbody tr:hover {
+  background: var(--card-hover);
+}
+
+/* Filas con severidad */
+
+tbody tr:has(.chip.critica) {
+  background: rgba(239,68,68,.045);
+}
+
+tbody tr:has(.chip.alerta) {
+  background: rgba(249,115,22,.035);
+}
+
+tbody tr:has(.chip.aviso) {
+  background: rgba(250,204,21,.025);
+}
+
+tbody tr:has(.chip.critica):hover {
+  background: rgba(239,68,68,.12);
+}
+
+tbody tr:has(.chip.alerta):hover {
+  background: rgba(249,115,22,.10);
+}
+
+tbody tr:has(.chip.aviso):hover {
+  background: rgba(250,204,21,.08);
+}
+
+/* =====================================
+   SEVERIDADES: COLORES PRINCIPALES
+===================================== */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .3px;
+  white-space: nowrap;
+  color: var(--txt);
+  background: #344256;
+  border: 1px solid #45556B;
+}
+
+/* VERDE: funcionamiento normal */
+
+.chip.ok,
+.chip.normal {
+  color: var(--verde);
+  background: var(--verde-bg);
+  border-color: #226341;
+}
+
+/* AMARILLO: avisos y confirmaciones */
+
+.chip.aviso,
+.chip.confirmada {
+  color: var(--amarillo);
+  background: var(--amarillo-bg);
+  border-color: #76601D;
+}
+
+/* NARANJA: alertas */
+
+.chip.alerta {
+  color: var(--naranja);
+  background: var(--naranja-bg);
+  border-color: #85421E;
+}
+
+/* ROJO: situaciones críticas */
+
+.chip.critica {
+  color: var(--rojo);
+  background: var(--rojo-bg);
+  border-color: #87303C;
+}
+
+/* Colores para estados informativos */
+
+.chip.ninguna {
+  color: var(--txt2);
+  background: #273445;
+  border-color: #394A60;
+}
+
+/* =====================================
+   FILTROS DEL HISTORIAL
+===================================== */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: end;
+  margin: 24px 0 18px;
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--borde);
+  border-radius: 15px;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--txt2);
+  font-size: .83rem;
+  font-weight: 600;
+}
+
+/* =====================================
+   INPUTS Y SELECTORES
+===================================== */
+
+input,
+select {
+  padding: 10px 13px;
+  border: 1px solid var(--borde);
+  border-radius: 9px;
+  background: #111C29;
+  color: var(--txt);
+  font: inherit;
+  outline: none;
+  transition: .2s;
+}
+
+input:hover,
+select:hover {
+  border-color: #455B74;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(59,130,246,.13);
+}
+
+/* =====================================
+   BOTONES GENERALES
+===================================== */
+
+button,
+.boton {
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--azul);
+  color: white;
+  font-weight: 650;
+  font-size: .86rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: .2s;
+}
+
+button:hover,
+.boton:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+button:active,
+.boton:active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Exportar CSV */
+
+.boton {
+  background: var(--azul-bg);
+  color: #93C5FD;
+  border-color: #355274;
+}
+
+/* =====================================
+   CONTROL REMOTO
+===================================== */
+
+.controles {
+  gap: 20px;
+}
+
+.fila-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.fila-controles label {
+  color: var(--txt2);
+  font-size: .88rem;
+}
+
+/* Armar: verde */
+
+.btn-cmd[data-accion="armar"] {
+  background: var(--verde-bg);
+  color: var(--verde);
+  border: 1px solid #226341 !important;
+}
+
+/* Desarmar: azul */
+
+.btn-cmd[data-accion="desarmar"] {
+  background: var(--azul-bg);
+  color: #93C5FD;
+  border: 1px solid #355274 !important;
+}
+
+/* Confirmar alarma: rojo */
+
+.btn-cmd[data-accion="confirmar_alarma"] {
+  background: var(--rojo-bg);
+  color: var(--rojo);
+  border: 1px solid #87303C !important;
+}
+
+/* Silenciar buzzer: naranja */
+
+.btn-cmd[data-accion="silenciar_alarma"] {
+  background: var(--naranja-bg);
+  color: var(--naranja);
+  border: 1px solid #85421E !important;
+}
+
+/* Cambiar modo */
+
+#btn-modo {
+  background: var(--azul);
+  color: white;
+}
+
+/* Mensajes del control */
+
+#msg-control {
+  margin: 0;
+  min-height: 20px;
+  padding-top: 5px;
+}
+
+/* =====================================
+   INICIO DE SESIÓN
+===================================== */
+
+.login {
+  max-width: 390px;
+  margin: 85px auto;
+  background: var(--card);
+  padding: 32px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  box-shadow: 0 15px 40px rgba(0,0,0,.22);
+}
+
+.login h1 {
+  margin-bottom: 25px;
+  font-size: 1.7rem;
+}
+
+.login form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--txt2);
+}
+
+.login input {
+  width: 100%;
+}
+
+.login button {
+  width: 100%;
+  margin-top: 7px;
+  padding: 12px;
+}
+
+/* =====================================
+   MENSAJES DEL SISTEMA
+===================================== */
+
+.aviso-flash {
+  background: var(--azul-bg);
+  border: 1px solid #355274;
+  color: #BFDBFE;
+  padding: 14px 17px;
+  border-radius: 11px;
+  margin-bottom: 20px;
+}
+
+/* =====================================
+   PIE DE PÁGINA
+===================================== */
+
+.pie {
+  text-align: center;
+  color: var(--txt2);
+  font-size: .8rem;
+  padding: 25px 12px;
+  border-top: 1px solid var(--borde);
+  margin-top: 35px;
+}
+
+/* =====================================
+   ADAPTACIÓN A MÓVILES
+===================================== */
+
+@media (max-width: 700px) {
+
+  .barra {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+  }
+
+  .barra nav {
+    width: 100%;
+    flex: auto;
+  }
+
+  .usuario {
+    width: 100%;
+  }
+
+  main {
+    padding: 0 15px;
+    margin: 22px auto;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .tarjetas {
+    grid-template-columns: 1fr;
+  }
+
+  .fila-controles {
+    align-items: stretch;
+  }
+
+  .fila-controles button,
+  .fila-controles select {
+    width: 100%;
+  }
+
+  .filtros {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filtros label,
+  .filtros input,
+  .filtros select {
+    width: 100%;
+  }
+
+  .login {
+    margin: 40px auto;
+  }
+}
